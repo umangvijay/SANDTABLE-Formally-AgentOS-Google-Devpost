@@ -25,7 +25,7 @@ The same codebase runs in both places. One setting switches storage; Gemini foll
 
 | | Laptop | Google Cloud |
 | --- | --- | --- |
-| How | `python main.py` + `npm run dev` | Cloud Run (`docs/deploy-gcp.md`) |
+| How | `python main.py` (starts both services with npm available) | Cloud Run (`docs/deploy-gcp.md`) |
 | Storage | `STORAGE_BACKEND=sqlite` | `STORAGE_BACKEND=firestore` |
 | Gemini | `GEMINI_API_KEY` (AI Studio) | Leave the key empty; Vertex uses `GOOGLE_CLOUD_PROJECT` + the Cloud Run service account |
 | Optional provider | `LLM_PROVIDER=groq`, `GROQ_API_KEY`, `GROQ_MODEL` (Groq); `LLM_PROVIDER=huggingface`, `HF_TOKEN`, `HF_MODEL` (HF Inference Providers); or `XAI_API_KEY` + `GROK_MODEL` for shared-call fallback | Store the selected provider key in Secret Manager if enabled |
@@ -45,7 +45,7 @@ Repository: [umangvijay/AgenticOS-Google-DEVPOST](https://github.com/umangvijay/
 - **Browser execution + viewer/takeover** (§20.15–§20.16): real Playwright sessions with server-enforced ownership ([docs/browser-viewer.md](docs/browser-viewer.md)).
 - **Learning pipeline** (§20.21–§20.23): classified self-healing, genuine PPO training with held-out evaluation, controlled self-evolution ([docs/learning-pipeline.md](docs/learning-pipeline.md)).
 - **Telemetry correlation** (§20.25): run/task/agent/invocation/effect/browser/artifact/recovery/policy ids ride every span and log line.
-- **Cloud portability** (§20.27): helm chart + storage/bus/inference swap matrix ([docs/cloud-portability.md](docs/cloud-portability.md)); phase gate evidence in [docs/evidence/phase-20.md](docs/evidence/phase-20.md).
+- **Cloud portability** (§20.27): helm chart + storage/bus/inference swap matrix ([docs/cloud-portability.md](docs/cloud-portability.md)); see the [release evidence](docs/RELEASE_EVIDENCE.md) for verification scope.
 
 ## Features
 
@@ -262,7 +262,7 @@ Set `LLM_PROVIDER=groq` and `GROQ_API_KEY` or `LLM_PROVIDER=huggingface` and `HF
 - [Browser viewer and takeover](docs/browser-viewer.md)
 - [Learning pipeline](docs/learning-pipeline.md)
 - [Cloud portability](docs/cloud-portability.md)
-- [Phase 20 evidence matrix](docs/evidence/phase-20.md)
+- [Evidence files and review notes](evidence%20files/README.md)
 - [Security](docs/SECURITY.md)
 - [Production readiness and improvement plan](docs/production-readiness.md)
 - [Environment setup](docs/environment-setup.md)
