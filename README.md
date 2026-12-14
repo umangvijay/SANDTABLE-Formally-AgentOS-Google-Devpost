@@ -2,7 +2,9 @@
 
 # AgentOS
 
-**Tell it what you want. It builds the tools and does the work.**
+[Hackathon submission and video on Devpost](https://devpost.com/software/agentos-e0wuf1) · [Quick start](#quick-start) · [Architecture](#architecture) · [Limitations](#honest-limits)
+
+A workflow can stall when one step needs a tool that the agent cannot call. AgentOS brings planning, connector generation and execution into the same workspace.
 
 AgentOS is an autonomous AI workspace. You describe an outcome in plain language. A planner turns that into a DAG of tasks. If the tools needed to finish the work do not exist yet, the MCP factory **builds them**, probes them live, registers them, and the orchestrator continues in the same run.
 
@@ -210,14 +212,22 @@ Local stores: `data/agentos.db` (users, runs, tasks, MCP registry), vault cipher
 ## Quick start
 
 ```bash
+git clone https://github.com/umangvijay/AgenticOS-Google-DEVPOST.git
 cd AgenticOS-Google-DEVPOST
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 playwright install chromium
-cp .env.example .env   # set GEMINI_API_KEY
-.venv/bin/python main.py
-cd frontend && npm install && npm run dev
+# For a fresh checkout only
+test -f .env || cp .env.example .env
 ```
+
+Set your provider credentials in the local `.env` file (see options below). Install Node.js with npm for the web interface. Run the launcher from the repository root and leave that terminal open.
+
+```bash
+.venv/bin/python main.py
+```
+
+[`main.py`](main.py) starts the API and, when npm is available, the frontend. It monitors both processes. Use Ctrl+C to stop them together. If only the API starts, check the launcher output for the npm warning before starting another process.
 
 - App: http://localhost:3000
 - API: http://127.0.0.1:8000
