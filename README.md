@@ -2,6 +2,10 @@
 
 # AgentOS
 
+**[Live demo · Try the time-zone scheduler](https://umangvijay.github.io/ml-Projects/showcase/agentos/)**
+
+Compare daily schedules across time zones and daylight saving changes. This preview does not start an agent or create a scheduled job.
+
 [Hackathon submission and video on Devpost](https://devpost.com/software/agentos-e0wuf1) · [Quick start](#quick-start) · [Architecture](#architecture) · [Limitations](#honest-limits)
 
 A workflow can stall when one step needs a tool that the agent cannot call. AgentOS brings planning, connector generation and execution into the same workspace.
