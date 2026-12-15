@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import hashlib
 import uuid
@@ -9,7 +10,7 @@ from backend.mcp.mcp_client import MCPClientManager
 from backend.mcp.openapi_executor import execute_openapi_tool
 from backend.services.approvals_engine import ApprovalsEngine, ApprovalRequiredException
 from backend.models.security import AutonomyLevel, RiskLevel
-from backend.mcp.circuit_breaker import circuit_breaker
+from backend.mcp.circuit_breaker import circuit_breaker, outage_message
 from backend.engine.idempotency_guard import IdempotencyGuard
 from backend.models.mcp_schemas import CachedToolDefinition, MCPManifest, MCPHealthStatus, AuthMetadata, AuthType, MCPTransportType, ConnectorState
 
@@ -466,13 +467,25 @@ class ToolRouter:
             role = await org_repo.get_member_role(org_id, user_id) if (org_repo and org_id) else None
             if not role:
                 raise ToolRouterError("Integration is not accessible to this user")
-        status = circuit_breaker.get_status(mcp_id)
-        if status.get("state") == "OPEN":
-            raise ToolRouterError("BLOCKED_UPSTREAM_OUTAGE")
 
-        async def _execute():
-            output = await self.execute_tool(agent_tool_name, arguments, context)
-            return _raise_on_failed_output(output)
+        # Only a dispatched call can tell us that the upstream recovered.
+        # A cache hit, an approval request or a ledger error is neutral.
+        observed = False
+
+        async def dispatch(call_context):
+            nonlocal observed
+            try:
+                output = await self.execute_tool(agent_tool_name, arguments, call_context)
+                result = _raise_on_failed_output(output)
+            except (ApprovalRequiredException, asyncio.CancelledError):
+                raise
+            except Exception:
+                observed = True
+                circuit_breaker.record_failure(mcp_id)
+                raise
+            observed = True
+            circuit_breaker.record_success(mcp_id)
+            return result
 
         workflow_id = context.get("workflow_id", "unknown") if context else "unknown"
         task_id = context.get("task_id", "unknown") if context else "unknown"
@@ -506,14 +519,20 @@ class ToolRouter:
                               "action", repr(op.get("action")), "read_only", read_only, flush=True)
                     break
 
+        # Reserve before entering the write ledger so a blocked request
+        # cannot be recorded as an uncertain external write.
+        if not circuit_breaker.allow_request(mcp_id):
+            detail = outage_message(circuit_breaker.get_status(mcp_id))
+            raise ToolRouterError(f"BLOCKED_UPSTREAM_OUTAGE: {detail}")
+
         try:
             if (self.idempotency_guard and not read_only
                     and workflow_id != "unknown" and task_id != "unknown"):
                 # §3.4: the ledger's execution key doubles as the PROVIDER
                 # idempotency key — a retried write after an unknown outcome
                 # is deduped at the destination, not blind-replayed. The
-                # execute_fn is _execute with the key bound — the failed-
-                # output check inside _execute MUST keep applying (a remote
+                # execute_fn is dispatch with the key bound — the failed-
+                # output check inside dispatch MUST keep applying (a remote
                 # error is never a success; regression 4.2 caught a version
                 # of this edit that cached {'ok': False} as success).
                 execution_key = IdempotencyGuard.compute_key(
@@ -522,9 +541,7 @@ class ToolRouter:
                 execute_context = {**context, "idempotency_key": execution_key}
 
                 async def execute_fn():
-                    output = await self.execute_tool(
-                        agent_tool_name, arguments, execute_context)
-                    return _raise_on_failed_output(output)
+                    return await dispatch(execute_context)
 
                 result = await self.idempotency_guard.execute_once(
                     workflow_id=workflow_id,
@@ -544,16 +561,11 @@ class ToolRouter:
                     # is retried (the test's manual reconcile_uncertain call
                     # is the contract).
                     raise ToolRouterError(f"Idempotency blocked execution: {result.reason}")
-                output = result.result
-            else:
-                output = await _execute()
-            circuit_breaker.record_success(mcp_id)
-            return output
-        except ApprovalRequiredException:
-            raise
-        except Exception:
-            circuit_breaker.record_failure(mcp_id)
-            raise
+                return result.result
+            return await dispatch(context)
+        finally:
+            if not observed:
+                circuit_breaker.release_probe(mcp_id)
 
 
 # The verified artifact's driver: reads the tool name and arguments from
