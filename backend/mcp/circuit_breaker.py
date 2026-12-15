@@ -24,7 +24,7 @@ import time
 import logging
 from enum import Enum
 from typing import Dict, Optional, Any
-from threading import Lock
+from threading import RLock
 from dataclasses import dataclass, field
 
 logger = logging.getLogger(__name__)
@@ -87,7 +87,7 @@ class CircuitBreaker:
     """
 
     def __init__(self):
-        self._lock = Lock()
+        self._lock = RLock()  # get_all_statuses also calls get_status under this lock
         self._breakers: Dict[str, BreakerRecord] = {}
 
     def _get_or_create(self, mcp_id: str) -> BreakerRecord:
@@ -113,10 +113,10 @@ class CircuitBreaker:
             elif breaker.state == BreakerState.OPEN:
                 # Check if recovery timeout has elapsed
                 elapsed = now - breaker.opened_at
-                if elapsed >= breaker.config.recovery_timeout_seconds:
+                if elapsed >= breaker.config.recovery_timeout_seconds and breaker.config.half_open_max_requests > 0:
                     # Transition to HALF_OPEN
                     breaker.state = BreakerState.HALF_OPEN
-                    breaker.half_open_requests = 0
+                    breaker.half_open_requests = 1  # This request is the first recovery probe.
                     logger.info(
                         f"[CIRCUIT_BREAKER] {mcp_id}: OPEN → HALF_OPEN "
                         f"(after {int(elapsed)}s)"
@@ -142,6 +142,13 @@ class CircuitBreaker:
                     return False
 
             return True
+
+    def release_probe(self, mcp_id: str) -> None:
+        """Return a slot when the caller did not observe an upstream outcome."""
+        with self._lock:
+            breaker = self._get_or_create(mcp_id)
+            if breaker.state == BreakerState.HALF_OPEN and breaker.half_open_requests:
+                breaker.half_open_requests -= 1
 
     def record_success(self, mcp_id: str) -> None:
         """Record a successful request. Resets failure count."""
@@ -241,6 +248,15 @@ class CircuitBreaker:
         with self._lock:
             breaker = self._get_or_create(mcp_id)
             breaker.config = config
+
+
+def outage_message(status: Dict[str, Any], name: str = "") -> str:
+    """Explain a local rejection without implying a write was attempted."""
+    which = f"'{name}'" if name else "this integration"
+    seconds = status.get("retry_in_seconds", 0)
+    wait = (f"Retry in about {seconds} seconds." if seconds
+            else "Wait for the current recovery check to finish.")
+    return f"Calls to {which} are paused after repeated failures. Nothing was sent. {wait}"
 
 
 # ── Singleton ─────────────────────────────────────────────────────
