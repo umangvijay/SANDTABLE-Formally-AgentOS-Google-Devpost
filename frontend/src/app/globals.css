@@ -661,6 +661,20 @@ body {
 .badge-error { background: rgba(239, 68, 68, 0.15); color: var(--error); border: 1px solid rgba(239, 68, 68, 0.3); }
 .badge-info { background: rgba(59, 130, 246, 0.15); color: var(--info); border: 1px solid rgba(59, 130, 246, 0.3); }
 .badge-neutral { background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border-primary); }
+/* Phase 10 §10.5: a run that saved something and is missing something.
+   `badge-warn` is the name the older waiting/needs-review states pass; it had no rule. */
+.badge-warning, .badge-warn { background: rgba(255, 189, 46, 0.12); color: var(--warning); border: 1px solid rgba(255, 189, 46, 0.35); }
+.run-outcome { border: 1px solid var(--border-primary); border-radius: var(--radius-md); padding: 12px 16px; margin-top: 12px; font-size: 13px; display: grid; gap: 8px; }
+.run-outcome[data-tone="warning"] { border-color: rgba(255, 189, 46, 0.45); background: rgba(255, 189, 46, 0.05); }
+.run-outcome[data-tone="error"] { border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.04); }
+.run-outcome-statement { margin: 0; color: var(--text-primary); }
+.run-outcome-note { margin: 0; color: var(--text-secondary); font-size: 12px; }
+.schedule-history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.schedule-history-row { display: grid; grid-template-columns: 170px auto minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 13px; }
+.schedule-history-when { color: var(--text-tertiary); font-size: 12px; }
+.schedule-history-statement { color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.schedule-history-empty { margin: 0; font-size: 13px; color: var(--text-tertiary); }
+@media (max-width: 720px) { .schedule-history-row { grid-template-columns: auto minmax(0, 1fr); } .schedule-history-when { grid-column: 1 / -1; } }
 
 /* ── Sidebar & Topbar ────────────────────────────────────────── */
 .sidebar {
@@ -1161,6 +1175,92 @@ body {
   gap: 8px;
 }
 .composer-hint { font-size: 11px; color: var(--text-tertiary); }
+/* §9.4: a follow-up held while Sandtable is still working. */
+.composer-queue {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.composer-queue-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 8px 6px 12px;
+  border-radius: 12px;
+  border: 1px dashed var(--border-primary);
+  background: var(--bg-tertiary);
+  font-size: 12px;
+}
+.composer-queue-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+.composer-queue-item .btn { flex: none; }
+/* §9.4: the browser panel's control bar stays in view while the panel scrolls. */
+.browser-panel-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 10px 16px;
+  background: var(--bg-card, var(--bg-secondary));
+  border-bottom: 1px solid var(--border-primary);
+}
+.browser-controller { font-size: 12.5px; color: var(--text-secondary); margin-right: auto; }
+.browser-panel-bar .btn { flex: none; }
+.browser-evidence { margin-top: 14px; font-size: 13px; }
+.browser-evidence > summary { cursor: pointer; font-weight: 600; }
+/* §9.4: verified files beside an answer, and how the turn ended. */
+.turn-artifacts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+.turn-artifact {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-tertiary);
+  font-size: 13px;
+}
+.turn-artifact-name {
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.turn-artifact-actions {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: auto;
+}
+.turn-outcome {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  border: 1px solid var(--border-primary);
+}
+.turn-outcome-failed { color: var(--error); background: var(--error-subtle); }
+.turn-outcome-partial { color: var(--warning, #b45309); }
+.turn-outcome-attention { color: var(--text-secondary); }
 .composer-pill .chat-input { max-height: 180px; overflow-y: auto; line-height: 24px; }
 .dashboard-shell [data-scroll-reveal],
 .scroll-reveal-ready .dashboard-shell [data-scroll-reveal],
@@ -2149,6 +2249,7 @@ body {
 .execution-card-body { padding: 0 18px 8px; }
 .execution-card-body[hidden] { display: none; }
 .execution-overview { display: flex; align-items: center; gap: 10px; padding: 4px 0 16px; }
+.execution-outcome-note { margin: -8px 0 12px; padding: 8px 12px; font-size: 12px; line-height: 1.45; color: var(--text-secondary); border-left: 2px solid var(--warning); background: rgba(255, 189, 46, 0.06); border-radius: 0 var(--radius-sm, 6px) var(--radius-sm, 6px) 0; }
 .execution-progress { margin-left: auto; color: var(--text-tertiary); font-size: 12px; white-space: nowrap; }
 .execution-run-picker { display: flex; align-items: center; gap: 10px; color: var(--text-tertiary); margin-bottom: 16px; font-size: 12px; }
 .execution-run-picker select { min-width: 0; flex: 1; border: 1px solid var(--border-primary); border-radius: 6px; padding: 5px; background: var(--bg-secondary); color: var(--text-secondary); font: inherit; }
@@ -2179,6 +2280,7 @@ details[open] > summary > .disclosure-chevron { transform: rotate(90deg); }
 .execution-events time { display: block; font-size: 10px; color: var(--text-tertiary); margin-top: 3px; }
 .execution-success { color: var(--success); }
 .execution-failed, .execution-step-error { color: var(--error); }
+.execution-step-note { color: var(--text-tertiary); font-size: 12px; }
 .execution-working { animation: execution-spin 1.4s linear infinite; }
 @keyframes execution-spin { to { transform: rotate(360deg); } }
 .execution-browser-frame { margin: 8px 0; }
@@ -2214,9 +2316,85 @@ button.recent-toggle:hover { color:var(--text-primary); }
 .connection-tested { color: var(--accent); }
 .connection-untested { color: var(--text-secondary); font-style: italic; }
 .connection-summary-error { color: var(--danger, #c0392b); }
-.run-timeline-panel { margin: 10px 0; border-top: 1px dashed var(--border-primary); padding-top: 10px; }
-.run-timeline-panel h3 { margin: 0 0 6px; font-size: 14px; }
-.run-timeline-state strong { text-transform: capitalize; }
-.run-timeline-needs { margin: 6px 0; padding-left: 18px; }
-.run-timeline-outputs ul { margin: 4px 0; padding-left: 18px; }
+/* Phase 9 §9.4: the timeline is one closed row of the Execution card —
+   the card keeps its height, and what the run needs stays in view. */
+.run-timeline-entries > summary { list-style: none; display: flex; align-items: center; gap: 9px; padding: 10px 0; color: var(--text-secondary); cursor: pointer; }
+.run-timeline-entries > summary::-webkit-details-marker { display: none; }
+.run-timeline-entries > summary > span:first-of-type { flex: 1; }
+.run-timeline-needs { margin: 8px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.5; color: var(--warning); }
+.run-timeline-entries ol { margin: 0; padding-left: 18px; }
+.run-timeline-entries li { padding: 3px 0; font-size: 12px; line-height: 1.5; color: var(--text-secondary); overflow-wrap: anywhere; }
+.run-timeline-entries time { color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+.run-timeline-entries h4 { margin: 10px 0 2px; font-size: 11px; font-weight: 500; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: .04em; }
+.run-timeline-outputs ul { margin: 4px 0 10px; padding-left: 18px; }
+.run-timeline-outputs li { padding: 3px 0; font-size: 12px; line-height: 1.5; color: var(--text-secondary); }
 .run-timeline-message { color: var(--text-secondary); }
+
+/* ── Phase 9 §9.5: sparse stars in the hero's band of sky ──────────────
+   1–3 px pinpoints, each with its own period, head start and peak
+   brightness (inline custom properties, from STARS in lib/hero-stars.ts)
+   and one of three shapes, so no two twinkle alike or in step. Ink on
+   North Light (day), warm pinpoints on Tungsten (night). Decoration only:
+   the band is the stage's own row, above the copy, so a star can never sit
+   on the headline or the action; it takes no pointer; and only opacity
+   animates — never size or position, so nothing shifts. */
+.hero-stars {
+  position: relative;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+.hero-stars .star {
+  position: absolute;
+  border-radius: 50%;
+  background: #1b2232;
+  /* The dip between a double rise, and the smaller second rise. */
+  --star-lull: calc(var(--star-rest, 0.2) + (var(--star-peak, 0.6) - var(--star-rest, 0.2)) * 0.3);
+  --star-peak-2: calc(var(--star-peak, 0.6) * 0.8);
+  /* Where it rests: what it shows before its animation starts and after it is taken away. */
+  opacity: var(--star-rest, 0.2);
+  animation-name: star-twinkle-a;
+  animation-duration: var(--star-period, 12s);
+  /* Negative: each star arrives part-way through its own cycle. */
+  animation-delay: var(--star-delay, 0s);
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+.hero-stars .star-a { animation-name: star-twinkle-a; }
+.hero-stars .star-b { animation-name: star-twinkle-b; }
+.hero-stars .star-c { animation-name: star-twinkle-c; }
+/* A third are square-ish pinpricks rather than dots. */
+.hero-stars .star:nth-child(3n) { border-radius: 1px; }
+[data-theme="dark"] .hero-stars .star { background: #f0d2a8; }
+/* Three shapes, so the stars do not share one silhouette either. Each holds
+   at rest for most of its cycle — its quiet period, 5 s or more for every
+   star in STARS — then rises once or twice and settles. Brightness only,
+   never size. The stops match CREST and HELD in lib/hero-stars.ts. */
+@keyframes star-twinkle-a {
+  0%, 52% { opacity: var(--star-rest, 0.2); }
+  66% { opacity: var(--star-peak, 0.6); }
+  80% { opacity: var(--star-lull); }
+  100% { opacity: var(--star-rest, 0.2); }
+}
+@keyframes star-twinkle-b {
+  0%, 46% { opacity: var(--star-rest, 0.2); }
+  58% { opacity: var(--star-peak, 0.6); }
+  70% { opacity: var(--star-lull); }
+  82% { opacity: var(--star-peak-2); }
+  100% { opacity: var(--star-rest, 0.2); }
+}
+@keyframes star-twinkle-c {
+  0%, 60% { opacity: var(--star-rest, 0.2); }
+  78% { opacity: var(--star-peak, 0.6); }
+  100% { opacity: var(--star-rest, 0.2); }
+}
+/* The page's scene is paused, or the tab is in the background: the stars
+   rest. Mainstream browsers already stop the CSS animation clock in a
+   hidden tab; the page's own .is-background says it in the DOM as well. */
+.is-paused .hero-stars .star,
+.is-background .hero-stars .star { animation-play-state: paused; }
+/* Reduced motion or a data saver: a still field — every star visible, none animating. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-stars .star { animation: none; opacity: calc(var(--star-peak, 0.6) * 0.7); }
+}
+:root.reduce-data .hero-stars .star { animation: none; opacity: calc(var(--star-peak, 0.6) * 0.7); }

@@ -79,53 +79,75 @@ p { text-wrap: pretty; }
 .home-vignette { position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg,var(--bg-primary),transparent 60%); opacity:.55; }
 .home-chrome { position:relative; z-index:1; min-height:100svh; display:flex; flex-direction:column; pointer-events:none; }
 .home-chrome a,.home-chrome button,.home-chrome .hero-card,.home-chrome .public-nav-overlay { pointer-events:auto; }
-.draft-ruler { display:flex; justify-content:space-between; gap:20px; padding:12px 32px; border-bottom:1px solid var(--border-primary); font:9px var(--font-mono); letter-spacing:.12em; color:var(--text-tertiary); }
-.draft-ruler span:first-child { color:var(--accent); }
-.draft-stage { width:100%; max-width:1600px; margin:auto; padding:clamp(32px,5vh,72px) clamp(24px,5vw,80px); flex:1; display:flex; align-items:center; justify-content:space-between; gap:32px; }
-.hero-card { width:460px; max-width:100%; padding:30px; border:1px solid transparent; border-radius:2px; background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:none; transition:background .4s,border-color .4s,backdrop-filter .4s; }
-.hero-card:hover,.hero-card:focus-within { background:color-mix(in srgb,var(--bg-secondary) 76%,transparent); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border-color:var(--border-hover); }
-.hero-card h1 { font-family:var(--font-serif); font-size:clamp(48px,5.3vw,78px); font-weight:500; line-height:1.02; letter-spacing:-.045em; margin:24px 0; }
+/* Phase 9 §9.5: a drafting scale with ticks and no caption — its three
+   captions were words the headline had to compete with. */
+.draft-ruler { height:22px; flex:none; border-bottom:1px solid var(--border-primary); background-color:color-mix(in srgb,var(--bg-primary) 42%,transparent); background-image:repeating-linear-gradient(90deg,var(--border-hover) 0 1px,transparent 1px 32px),repeating-linear-gradient(90deg,var(--border-primary) 0 1px,transparent 1px 8px); background-repeat:no-repeat; background-position:left bottom; background-size:100% 9px,100% 4px; }
+/* Phase 9 §9.5: the stage is two rows — a band of sky for the stars, then
+   the copy and the recorded run. The stars' row is never the copy's row. */
+.draft-stage { --sky:72px; width:100%; max-width:1600px; margin:auto; padding:clamp(12px,2.2vh,40px) clamp(24px,5vw,80px); flex:1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,min(420px,46%)); grid-template-rows:var(--sky) auto; align-content:center; justify-content:space-between; column-gap:clamp(40px,6vw,112px); row-gap:clamp(10px,1.6vh,18px); }
+.hero-stars { grid-column:1/-1; grid-row:1; }
+.hero-card { position:relative; grid-column:1; grid-row:2; align-self:start; max-width:600px; padding:30px; border:1px solid transparent; border-radius:2px; background:color-mix(in srgb,var(--bg-primary) 90%,transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:none; transition:background .4s,border-color .4s,backdrop-filter .4s; }
+.hero-card:hover,.hero-card:focus-within { background:color-mix(in srgb,var(--bg-secondary) 94%,transparent); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(16px); border-color:var(--border-hover); }
+.hero-card h1 { font-family:var(--font-serif); font-size:clamp(46px,4.3vw,62px); font-weight:500; line-height:1.04; letter-spacing:-.045em; margin:22px 0; }
 .hero-card h1 em { color:var(--accent); font-weight:400; }
+/* Phase 9 §9.5: the second sentence starts its own line, and the headline
+   still copies and is read as one sentence pair with a space between. */
+.hero-card h1 em.hero-title-tail { display:block; }
+/* The eyebrow is a label, not a second headline: the page's own ink, not its accent. */
+/* Phase 9 §9.5, measured against the scene really behind the glyphs
+   (e2e/phase9-homepage-shots.mjs): the supporting sentence fell to 1.1:1
+   where the scene drew something dark or bright under it, and the
+   headline's second sentence — gradient text — to 1.7:1 in North Light.
+   The card now carries a backing in both themes, and the smaller inks are
+   a step darker on a light page. Every piece measures at or above WCAG AA. */
+.hero-card { --text-secondary:#3d5476; --text-tertiary:#3a5074; }
+[data-theme="dark"] .hero-card { --text-secondary:#a6b7d2; --text-tertiary:#8197b7; }
+.hero-card .draft-eyebrow { color:var(--text-tertiary); }
 .draft-eyebrow { font:9px var(--font-mono); letter-spacing:.17em; color:var(--accent); display:flex; align-items:center; gap:9px; }
 .draft-dot { width:5px; height:5px; background:var(--accent); border-radius:50%; box-shadow:0 0 10px var(--accent); }
-.hero-deck { font-size:18px; line-height:1.5; margin-bottom:14px; }
-.hero-description { font-size:13px; line-height:1.85; color:var(--text-secondary); max-width:350px; margin-bottom:24px; }
+/* Phase 9 §9.5: one sentence under the headline. */
+.hero-support { font-size:17px; line-height:1.55; color:var(--text-secondary); max-width:34em; margin:0 0 26px; }
 .hero-actions { display:flex; flex-wrap:wrap; gap:10px; }
-.hero-actions .btn { font-size:11px; padding:12px 14px; gap:8px; }
-.hero-footnote { border-top:1px solid var(--border-primary); margin-top:26px; padding-top:15px; display:flex; flex-wrap:wrap; gap:14px; font:8px var(--font-mono); letter-spacing:.09em; color:var(--text-tertiary); }
+.hero-actions .btn { font-size:15px; padding:13px 22px; gap:9px; }
+/* The one action, with room to read it: white on #2e56c4 is 6.5:1 where the
+   old #3e6bff was 4.4:1. No sheen and no inherited text-shadow — either
+   lightens the colour behind the glyphs. Measured in e2e/phase9-homepage-shots.mjs. */
+.hero-actions .btn-primary { background:#2e56c4; border-color:#2447a8; text-shadow:none; filter:none; }
+.hero-actions .btn-primary:hover { background:#2447a8; }
+.hero-actions .btn-primary::after { content:none; }
+[data-theme="dark"] .hero-actions .btn-primary { background:#2f62e8; border-color:#7da2ff; }
+[data-theme="dark"] .hero-actions .btn-primary:hover { background:#2a58d6; }
 .scene-caption { align-self:flex-end; margin-bottom:20px; text-align:right; }
 .scene-caption .draft-eyebrow { justify-content:flex-end; }
 .scene-caption p { font-family:var(--font-serif); font-size:28px; line-height:1.2; margin:12px 0; }
 .scene-caption>span:last-child { color:var(--text-tertiary); font:10px/1.8 var(--font-mono); }
 .draft-footer { display:flex; align-items:center; justify-content:space-between; gap:24px; border-top:1px solid var(--border-primary); padding:20px 32px; background:color-mix(in srgb,var(--bg-primary) 65%,transparent); }
 .scene-controls { display:flex; align-items:center; gap:4px; font:9px var(--font-mono); color:var(--text-tertiary); }
-.scene-controls>span { margin:0 8px; }
 .scene-controls button { display:grid; place-items:center; min-width:34px; min-height:34px; border:1px solid transparent; border-radius:5px; cursor:pointer; color:var(--text-secondary); background:transparent; }
 .scene-controls button:hover,.scene-controls button[aria-pressed="true"] { background:var(--accent-subtle); border-color:var(--border-hover); color:var(--accent); }
-.module-dock { display:flex; gap:8px; }
-.module-dock a { display:flex; align-items:center; gap:9px; padding:12px; font:10px var(--font-mono); text-transform:uppercase; letter-spacing:.09em; color:var(--text-secondary); border-radius:6px; transition:background .2s,color .2s; }
+/* Icons only (each is still named for a screen reader): the numbers, the labels and the arrows were more text on the first screen. */
+.module-dock { display:flex; gap:2px; }
+.module-dock a { display:grid; place-items:center; width:38px; height:38px; color:var(--text-tertiary); border-radius:6px; transition:background .2s,color .2s; }
 .module-dock a:hover { background:var(--accent-subtle); color:var(--text-primary); }
-.module-dock a>span { color:var(--text-tertiary); font-size:8px; }
-.scene-edition { font:8px/1.8 var(--font-mono); letter-spacing:.1em; color:var(--text-tertiary); text-align:right; }
-@media(min-width:1500px) { .draft-stage { padding-block:70px; } }
-@media(max-width:1100px) { .draft-footer { flex-wrap:wrap; justify-content:center; } .scene-edition { display:none; } .scene-caption { max-width:180px; } .public-nav-links { gap:16px !important; } }
+@media(min-width:1500px) { .draft-stage { padding-block:48px; } }
+@media(max-width:1100px) { .draft-footer { flex-wrap:wrap; justify-content:center; } .scene-caption { max-width:180px; } .public-nav-links { gap:16px !important; } }
 @media(max-width:760px) {
-  .draft-ruler { padding:12px 20px; font-size:8px; } .draft-ruler span:nth-child(2) { display:none; }
-  .draft-stage { padding:200px 20px 28px; align-items:flex-end; }
-  .hero-card { width:100%; padding:24px; background:color-mix(in srgb,var(--bg-primary) 50%,transparent); }
-  .hero-card h1 { font-size:55px; }
+  /* Phase 9 §9.5: one column, in reading order — the sky, the headline, the
+     sentence, the action, and the recorded run right after it. The 200px of
+     scene that used to come first pushed both below the first screen. */
+  .draft-stage { --sky:76px; grid-template-columns:minmax(0,1fr); grid-template-rows:var(--sky) auto auto; align-content:start; padding:4px 20px 28px; column-gap:0; }
+  .hero-card { grid-column:1; grid-row:2; max-width:none; padding:18px 20px; }
+  .hero-card h1 { font-size:clamp(38px,10.5vw,50px); margin:16px 0; }
+  .hero-support { margin-bottom:22px; }
   .scene-caption { display:none; }
   .loom-scene { height:680px; width:170%; left:-58%; }
   .home-vignette { background:linear-gradient(0deg,var(--bg-primary),transparent); }
   .draft-footer { gap:12px; padding:16px 12px; }
-  .module-dock { order:-1; width:100%; justify-content:center; gap:0; }
-  .module-dock a { padding:12px 8px; gap:6px; font-size:9px; }
-  .module-dock a>span,.module-dock a>svg:last-child { display:none; }
   .navbar-public { gap:10px !important; padding:16px !important; }
   .navbar-public .gradient-text { font-size:17px !important; }
   .navbar-public .lamp-label { display:none; }
 }
-@media(hover:none) { .hero-card { background:color-mix(in srgb,var(--bg-secondary) 78%,transparent); backdrop-filter:blur(12px); } }
+@media(hover:none) { .hero-card { backdrop-filter:blur(12px); } }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
 }
@@ -139,7 +161,7 @@ p { text-wrap: pretty; }
 .chat-composer-box:focus-within { box-shadow:0 8px 28px #3e6bff1a; }
 .public-pages main>h1:first-child { font-family:var(--font-serif); font-weight:500; }
 .public-pages .glass-card::before { background:linear-gradient(90deg,transparent,var(--border-hover),transparent); }
-@media(max-width:480px) { .hero-actions .btn { flex:1 1 100%; justify-content:center; } .hero-card h1 { font-size:clamp(42px,12vw,55px); } }
+@media(max-width:480px) { .hero-actions .btn { flex:1 1 100%; justify-content:center; } }
 
 /* Drafting details carry through every working surface. */
 :root { --radius-sm:6px; --radius-md:10px; --radius-lg:16px; }
@@ -174,9 +196,7 @@ p { text-wrap: pretty; }
   .navbar-public>div { gap:4px !important; }
   .navbar-public .btn { padding-inline:10px; font-size:11px; }
   .navbar-public>button { padding:10px !important; }
-  .hero-card { padding:20px; }
-  .draft-ruler span:last-child { font-size:7px; letter-spacing:.04em; }
-  .module-dock a { flex:1; justify-content:center; min-height:44px; }
+  .module-dock a { width:44px; height:44px; }
 }
 
 /* Full-viewport world with an independent, readable instrument layer. */
@@ -188,8 +208,6 @@ p { text-wrap: pretty; }
    footer's .scene-notice. */
 .is-inspecting .hero-card { opacity:.15; transition:opacity .3s,background .4s; }
 .is-inspecting .hero-card:hover,.is-inspecting .hero-card:focus-within { opacity:1; }
-.draft-stage { gap:clamp(20px,4vw,64px); }
-.draft-ruler { background:color-mix(in srgb,var(--bg-primary) 42%,transparent); }
 
 /* ── Sheet headers: public pages in the home page's drafting language ── */
 .sheet-head { position:relative; max-width:920px; margin:clamp(36px,6vh,76px) auto 0; padding:clamp(26px,4vw,44px) clamp(18px,3.5vw,44px); text-align:center; }
@@ -209,18 +227,15 @@ p { text-wrap: pretty; }
 :where(.dashboard-main:not(.is-workspace)) h1 { font-family:var(--font-serif); letter-spacing:-.035em; }
 :where(.input,textarea,select) { transition:border-color .2s,box-shadow .2s; }
 @media(min-width:761px) and (max-height:800px) {
-  .draft-stage { padding-block:24px; }
+  .draft-stage { --sky:48px; padding-block:12px; }
   .hero-card { padding:20px; }
-  .hero-card h1 { font-size:clamp(46px,4.5vw,66px); margin-block:16px; }
-  .hero-description { margin-bottom:16px; }
-  .hero-footnote { margin-top:18px; }
+  .hero-card h1 { font-size:clamp(40px,3.8vw,54px); margin-block:14px; }
+  .hero-support { margin-bottom:18px; }
 }
 @media(max-width:760px) {
-  .draft-stage { flex-direction:column; align-items:stretch; padding-top:220px; gap:20px; }
-  /* While inspecting, the hero card steps aside so the focused object
-     owns the viewport; the canvas itself is the only interface. */
-  .is-inspecting .draft-stage { padding-top:220px; }
-  .is-inspecting .hero-card { display:none; }
+  /* While inspecting, the copy and the recorded run step aside so the focused
+     object owns the viewport. Hidden, not removed: the page keeps its height. */
+  .is-inspecting .hero-card,.is-inspecting .recorded-example { visibility:hidden; }
 }
 @media(prefers-reduced-motion:reduce) {
   .is-inspecting .hero-card { transition:none; }
@@ -309,6 +324,10 @@ p { text-wrap: pretty; }
   -webkit-text-fill-color: transparent;
   animation: ink-flow 9s linear infinite;
 }
+/* On a light page the flow stays in inks the page can carry: the glint and
+   the steel of the dark theme measured 1.7:1 and 2.1:1 on North Light. */
+.hero-card h1 em { --accent:#274fb0; --accent-purple:#4b3f9f; --steel:#1f3a8f; --ink-glint:#3d5fc6; }
+[data-theme="dark"] .hero-card h1 em { --accent:#8ab4ff; --accent-purple:#7d9bff; --steel:#9fc0ff; --ink-glint:#cfe3ff; }
 @media (prefers-reduced-motion: reduce) {
   .sheet-title em, .hero-card h1 em, .gradient-text { animation: none; }
 }
@@ -374,3 +393,64 @@ p { text-wrap: pretty; }
 .scene-inspector-panel .weave-meter>div { display:flex; justify-content:space-between; color:var(--text-secondary); font:9px var(--font-mono); margin-bottom:8px; }
 .scene-inspector-panel meter { width:100%; height:6px; accent-color:var(--accent); }
 @media(max-width:480px) { .topbar .theme-switch span { display:none; } .topbar .theme-switch { padding:10px; } }
+
+/* ── Phase 9 §9.5: a recorded run beside the hero ─────────────────────
+   The same shapes as Chat (a request, the actions as they happen, the
+   answer and the file it saved), replayed from a real run. Beside the copy
+   on a wide stage, right after the action in one column. Every step is
+   laid out from the first frame and only revealed, so nothing moves. */
+.recorded-example { grid-column:2; grid-row:2; justify-self:end; width:min(420px,100%); display:flex; flex-direction:column; gap:8px; padding:14px 18px 10px; border:1px solid var(--border-primary); border-radius:2px; background:color-mix(in srgb,var(--bg-secondary) 88%,transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); font-size:13px; line-height:1.45; }
+.recorded-head h2 { font:500 16px/1.3 var(--font-serif); letter-spacing:-.01em; margin:0; }
+.recorded-date { color:var(--text-secondary); }
+/* Its small notes are a step darker on a light page (they measured 3.8–4.5:1). */
+.recorded-example { --text-tertiary:#3a5074; }
+[data-theme="dark"] .recorded-example { --text-tertiary:#8197b7; }
+.recorded-meta { margin:3px 0 0; font:10px var(--font-mono); letter-spacing:.03em; color:var(--text-tertiary); }
+/* Three groups, set apart by space: the request, what Sandtable did, and what came out. */
+.recorded-thread { display:flex; flex-direction:column; gap:4px; padding-top:8px; border-top:1px solid var(--border-primary); }
+.recorded-thread>.is-pending { visibility:hidden; }
+.recorded-bubble { max-width:100%; padding:6px 12px; border-radius:12px; border:1px solid var(--border-primary); }
+.recorded-bubble p { margin:2px 0 0; overflow-wrap:anywhere; }
+.recorded-you { align-self:flex-end; background:var(--bg-tertiary); }
+.recorded-answer { align-self:flex-start; margin-top:6px; }
+.recorded-who { font:9px var(--font-mono); letter-spacing:.12em; text-transform:uppercase; color:var(--text-tertiary); }
+/* An action in the product's own words, with what it meant underneath. */
+.recorded-activity { display:grid; grid-template-columns:14px 1fr; column-gap:9px; align-items:start; padding:3px 10px; border-radius:8px; background:color-mix(in srgb,var(--bg-primary) 50%,transparent); font-size:12.5px; color:var(--text-primary); }
+.recorded-you+.recorded-activity { margin-top:6px; }
+.recorded-activity>svg,.recorded-activity>.recorded-dots { grid-row:1/3; margin-top:4px; color:var(--text-tertiary); }
+.recorded-action-detail { font-size:11px; line-height:1.4; color:var(--text-tertiary); }
+.recorded-activity.is-current { background:var(--accent-subtle); }
+/* The saved tracker: the result, as a file and its rows. */
+.recorded-tracker { padding:7px 10px 4px; border:1px solid var(--border-primary); border-radius:10px; background:var(--bg-tertiary); }
+.recorded-tracker-head { display:flex; align-items:center; flex-wrap:wrap; gap:2px 8px; padding-bottom:5px; border-bottom:1px solid var(--border-primary); color:var(--text-secondary); }
+.recorded-file-name { font:600 12.5px var(--font-mono); color:var(--text-primary); }
+.recorded-file-path { font:10.5px var(--font-mono); }
+.recorded-file-note { margin-left:auto; font:10px var(--font-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--text-tertiary); }
+.recorded-roles { list-style:none; margin:0; padding:0; }
+.recorded-roles li { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:0 10px; padding:3px 0; }
+.recorded-roles li+li { border-top:1px dashed var(--border-primary); }
+.recorded-role { font-size:12.5px; color:var(--text-primary); }
+.recorded-employer { margin-left:8px; font-size:11.5px; color:var(--text-secondary); }
+.recorded-sources { display:inline-flex; flex-wrap:wrap; gap:4px; }
+.recorded-source-tag { padding:0 7px; border:1px solid var(--border-primary); border-radius:999px; background:var(--bg-secondary); font:9.5px/1.7 var(--font-mono); letter-spacing:.04em; color:var(--text-secondary); }
+.recorded-foot { display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; border-top:1px solid var(--border-primary); padding-top:7px; }
+.recorded-status { font:10px var(--font-mono); letter-spacing:.1em; text-transform:uppercase; }
+.recorded-status-completed { color:var(--success); }
+.recorded-status-failed { color:var(--warning); }
+.recorded-source { flex:1; min-width:0; font-size:11px; line-height:1.5; color:var(--text-tertiary); }
+.recorded-source summary { width:fit-content; cursor:pointer; list-style:none; text-decoration:underline; text-underline-offset:3px; }
+.recorded-source summary::-webkit-details-marker { display:none; }
+.recorded-source summary:hover,.recorded-source summary:focus-visible { color:var(--text-primary); }
+.recorded-source[open] { flex-basis:100%; order:5; }
+.recorded-source p { margin:6px 0 2px; overflow-wrap:anywhere; }
+.recorded-controls { display:flex; gap:6px; margin-left:auto; }
+.recorded-control { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border:1px solid var(--border-primary); border-radius:8px; background:transparent; color:var(--text-secondary); cursor:pointer; }
+.recorded-control:disabled { opacity:.4; cursor:not-allowed; }
+.recorded-dots span { display:inline-block; width:3px; height:3px; border-radius:50%; background:currentColor; margin-right:3px; animation:recorded-dot 1s ease-in-out infinite; }
+.recorded-dots span:nth-child(2) { animation-delay:.15s; }
+.recorded-dots span:nth-child(3) { animation-delay:.3s; }
+@keyframes recorded-dot { 0%,100% { opacity:.25; transform:translateY(0); } 50% { opacity:1; transform:translateY(-2px); } }
+@media (max-width:760px) { .recorded-example { grid-column:1; grid-row:3; justify-self:stretch; } }
+@media (prefers-reduced-motion: reduce) { .recorded-dots span { animation:none; } }
+:root.reduce-data .recorded-dots span { animation:none; }
+
