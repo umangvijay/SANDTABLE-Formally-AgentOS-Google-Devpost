@@ -1,0 +1,59 @@
+{
+  "cut_at": "2026-12-13T12:34:21+00:00",
+  "cut_by": "Sandtable on its local rig (compose project p7q): the real planner, engine, worker and model (qwen2.5:3b-instruct through Ollama) reading the controlled job feeds. Cut by scripts/phase9_record_example.py from the run's own record; nothing here was written by hand.",
+  "cut_note": "The feeds live on the rig's private network address during the run; that address is shown as https://careers.example.com. Every other word is the run's own, and the times are the run's own.",
+  "run": {
+    "run_id": "32a9af6f-630a-42a9-999d-90b2e5dcf856",
+    "recorded_at": "2026-12-13T12:34:18.530435+00:00",
+    "status": "COMPLETED",
+    "ran_ms": 108,
+    "request": "Read these two job feeds — https://careers.example.com/feeds/a and https://careers.example.com/feeds/b, combine the open roles, remove duplicates, and save a tracker I can reopen",
+    "actions": [
+      {
+        "label": "Reading listFeedA",
+        "detail": "2 roles",
+        "at_ms": 12
+      },
+      {
+        "label": "Reading listFeedB",
+        "detail": "2 roles",
+        "at_ms": 35
+      },
+      {
+        "label": "Combining the results and removing duplicates",
+        "detail": "3 roles in all",
+        "at_ms": 91
+      }
+    ],
+    "reply": "Tracker saved — 3 records.",
+    "file": {
+      "name": "job-tracker",
+      "path": "tracker.json",
+      "note": "3 records",
+      "records": [
+        {
+          "title": "Firmware Security Intern",
+          "employer": "Bixel Dynamics",
+          "sources": [
+            "feed-a"
+          ]
+        },
+        {
+          "title": "Shared Robotics Intern",
+          "employer": "Kestrel Robotics",
+          "sources": [
+            "feed-a",
+            "feed-b"
+          ]
+        },
+        {
+          "title": "ML Platform Intern",
+          "employer": "Vector Fields",
+          "sources": [
+            "feed-b"
+          ]
+        }
+      ]
+    }
+  }
+}
