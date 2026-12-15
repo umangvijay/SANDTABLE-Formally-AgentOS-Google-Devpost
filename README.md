@@ -1,8 +1,10 @@
-> **Deploy Sandtable:** Follow the [Google Cloud + Vertex AI deployment guide](docs/deploy-gcp.md). It covers a non-upgraded $300 trial, API, pull worker, frontend, secrets, and live verification. [Current readiness and remaining gates](docs/production-readiness.md).
+# SANDTABLE
 
-# AgentOS
+Formerly AgentOS. [Security model](SECURITY.md) · [M8ven assessment](https://m8ven.ai/mcp/umangvijay/agenticos-google-devpost)
 
-**[Live demo · Try the time-zone scheduler](https://umangvijay.github.io/ml-Projects/showcase/agentos/)**
+[External project demo](https://candidate---agentos-frontend-c5svbdrizq-uc.a.run.app/get-started) · Owner-supplied link. Availability and billing have not been verified.
+
+**[Browser simulation · Try the time-zone scheduler](https://umangvijay.github.io/ml-Projects/showcase/agentos/)**
 
 Compare daily schedules across time zones and daylight saving changes. This preview does not start an agent or create a scheduled job.
 
@@ -36,7 +38,7 @@ The same codebase runs in both places. One setting switches storage; Gemini foll
 | Secrets | `.env` (gitignored) | Secret Manager |
 | Data | `data/agentos.db` | Firestore (survives scale-to-zero) |
 
-Repository: [umangvijay/AgenticOS-Google-DEVPOST](https://github.com/umangvijay/AgenticOS-Google-DEVPOST)
+Repository: [umangvijay/SANDTABLE-Formally-AgentOS-Google-Devpost](https://github.com/umangvijay/SANDTABLE-Formally-AgentOS-Google-Devpost)
 
 ### Phase 20 local-first infrastructure
 
@@ -215,9 +217,21 @@ Local stores: `data/agentos.db` (users, runs, tasks, MCP registry), vault cipher
 
 ## Quick start
 
+Run the isolated stdio demonstration tests in a checkout with Python 3.12. No provider key, account or server is required.
+
 ```bash
-git clone https://github.com/umangvijay/AgenticOS-Google-DEVPOST.git
-cd AgenticOS-Google-DEVPOST
+python3 -m unittest discover -s backend/tests -p test_mcp_boundary.py -v
+```
+
+The suite starts a subprocess, negotiates capabilities, lists both fictional job tools, calls them and verifies shutdown. A skipped startup credential check is expected. See [security and troubleshooting](SECURITY.md).
+
+### Optional application setup
+
+Hosted services and live integrations may incur charges. Leave them unconfigured for offline checks.
+
+```bash
+git clone https://github.com/umangvijay/SANDTABLE-Formally-AgentOS-Google-Devpost.git
+cd SANDTABLE-Formally-AgentOS-Google-Devpost
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 playwright install chromium
@@ -237,7 +251,7 @@ Set your provider credentials in the local `.env` file (see options below). Inst
 - API: http://127.0.0.1:8000
 - In-app docs: http://localhost:3000/docs
 
-Set `LLM_PROVIDER=groq` and `GROQ_API_KEY` or `LLM_PROVIDER=huggingface` and `HF_TOKEN` to use those OpenAI-compatible providers for shared model calls and ADK planner/orchestrator tasks. Hugging Face routes through `https://router.huggingface.co/v1`; use a hosted model ID such as `openai/gpt-oss-120b` in `HF_MODEL` (no model upload to this code repository is needed). For Gemini use `LLM_PROVIDER=gemini` with `GEMINI_API_KEY`; for GCP Vertex use `LLM_PROVIDER=vertex` and the configured project/service account. In `auto` mode Gemini takes precedence, then Vertex, Groq, and Hugging Face. Do not commit local environment files. Cloud Run + Vertex + the $100 kill switch: [docs/deploy-gcp.md](docs/deploy-gcp.md).
+Set `LLM_PROVIDER=groq` and `GROQ_API_KEY` or `LLM_PROVIDER=huggingface` and `HF_TOKEN` to use those OpenAI-compatible providers for shared model calls and ADK planner/orchestrator tasks. Hugging Face routes through `https://router.huggingface.co/v1`; use a hosted model ID such as `openai/gpt-oss-120b` in `HF_MODEL` (no model upload to this code repository is needed). For Gemini use `LLM_PROVIDER=gemini` with `GEMINI_API_KEY`; for GCP Vertex use `LLM_PROVIDER=vertex` and the configured project/service account. In `auto` mode Gemini takes precedence, then Vertex, Groq, and Hugging Face. Do not commit local environment files. See [optional deployment notes](docs/deploy-gcp.md) for cost-sensitive infrastructure.
 
 ## Docs
 
@@ -270,7 +284,7 @@ Set `LLM_PROVIDER=groq` and `GROQ_API_KEY` or `LLM_PROVIDER=huggingface` and `HF
 - [Security](docs/SECURITY.md)
 - [Production readiness and improvement plan](docs/production-readiness.md)
 - [Environment setup](docs/environment-setup.md)
-- [Google Cloud deploy](docs/deploy-gcp.md) — redeem credits, Vertex Gemini (no API key), Cloud Run, **$100 kill switch**
+- [Optional hosted deployment](docs/deploy-gcp.md) can incur charges.
 - [Diagrams](docs/diagrams/)
 
 ## Honest limits

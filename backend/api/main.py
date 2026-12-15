@@ -248,12 +248,12 @@ async def startup_event():
     logger.info(f"Storage backend: {settings.STORAGE_BACKEND}")
     logger.info(f"Gemini model: {settings.GEMINI_MODEL}")
 
-    # Probe the configured LLM credential so a revoked/expired key is loud and
-    # queryable via /health instead of surfacing as opaque 401s on every run.
+    # Startup is local by default even if provider credentials exist.
+    from backend.services.credential_policy import startup_status
     from backend.services.gemini_client import probe_key_status
-    llm_status = await probe_key_status()
+    llm_status = await startup_status(probe_key_status, _os.environ)
     app.state.llm_status = llm_status
-    log = logger.info if llm_status["status"] in ("catalog_ok", "vertex") else logger.warning
+    log = logger.info if llm_status["status"] in ("catalog_ok", "vertex", "skipped") else logger.warning
     log("LLM credential: [%s] %s", llm_status["status"], llm_status["detail"])
 
     if settings.APP_ENV == "production":
