@@ -153,8 +153,8 @@ class BrowserExecutionService:
                     else getattr(row, "runtime_session_id", "")) or ""
         if owner_worker == self.worker_id or not endpoint:
             return None  # local or unroutable: serve locally/refuse locally
-        trusted = os.environ.get("AGENTOS_BROWSER_TRUSTED_ENDPOINTS", "").split(",")
-        if endpoint not in {url.strip() for url in trusted if url.strip()}:
+        from backend.services.credential_policy import trusted_worker
+        if not trusted_worker(endpoint, os.environ.get("AGENTOS_BROWSER_TRUSTED_ENDPOINTS", "")):
             raise BrowserExecutionError("owning browser worker endpoint is not trusted")
         import httpx
         token = (os.environ.get("AGENTOS_BROWSER_INTERNAL_TOKEN")
@@ -165,7 +165,7 @@ class BrowserExecutionService:
                 "AGENTOS_BROWSER_INTERNAL_TOKEN) — the session lives on "
                 f"worker {owner_worker!r}")
         try:
-            async with httpx.AsyncClient(timeout=30) as client:
+            async with httpx.AsyncClient(timeout=30, trust_env=False, follow_redirects=False) as client:
                 resp = await client.post(
                     f"{endpoint}/internal/browser/{action}",
                     json={"session_id": session_id, **body},
