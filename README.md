@@ -1,20 +1,18 @@
 # SANDTABLE
 
-Formerly AgentOS. [Security model](SECURITY.md) · [M8ven assessment](https://m8ven.ai/mcp/umangvijay/agenticos-google-devpost)
+SANDTABLE (formerly AgentOS) turns a goal into a graph of tasks. The planner identifies dependencies, the orchestrator schedules ready tasks and MCP connectors give agents access to tools. The run timeline records what happened at each step.
 
-[External project demo](https://candidate---agentos-frontend-c5svbdrizq-uc.a.run.app/get-started) · Owner-supplied link. Availability and billing have not been verified.
+[Try the scheduler](https://umangvijay.github.io/ml-Projects/showcase/agentos/) · [Quick start](#quick-start) · [Architecture](#architecture) · [Devpost video](https://devpost.com/software/agentos-e0wuf1) · [M8ven listing](https://m8ven.ai/mcp/umangvijay/agenticos-google-devpost)
 
-**[Browser simulation · Try the time-zone scheduler](https://umangvijay.github.io/ml-Projects/showcase/agentos/)**
+## Try a recurring schedule
 
-Compare daily schedules across time zones and daylight saving changes. This preview does not start an agent or create a scheduled job.
+Open the browser example and choose **New York**, **March 2026** and **09:00**. Compare March 7 with March 8. The local start time stays fixed while the runner moves from 14:00 to 13:00 UTC as daylight saving time begins. The simulation uses your device’s time-zone data and creates no jobs.
 
-[Hackathon submission and video on Devpost](https://devpost.com/software/agentos-e0wuf1) · [Quick start](#quick-start) · [Architecture](#architecture) · [Limitations](#honest-limits)
+## Explore the application
 
-A workflow can stall when one step needs a tool that the agent cannot call. AgentOS brings planning, connector generation and execution into the same workspace.
-
-AgentOS is an autonomous AI workspace. You describe an outcome in plain language. A planner turns that into a DAG of tasks. If the tools needed to finish the work do not exist yet, the MCP factory **builds them**, probes them live, registers them, and the orchestrator continues in the same run.
-
-It is not a chatbot with canned replies. Runs hit live HTTP APIs, a real browser, site health checks, an encrypted vault, resume generation, and an action timeline of what the agents actually did.
+- **Run locally** — Start with the [offline MCP example](#quick-start) to inspect tool discovery and execution without provider credentials.
+- **Follow a workflow** — The [data flow](#data-flow) shows how a plan reaches the tool catalog, how missing connectors are generated and how the client receives updates.
+- **Review integration requirements** — Read the [security model](SECURITY.md) and [limitations](#honest-limits) before enabling external tools. Hosted integrations can incur charges.
 
 **Stack:** Next.js (port 3000) · FastAPI (port 8000) · SQLite locally · Firestore on Cloud Run · Gemini (AI Studio key locally, or Vertex on GCP).
 
