@@ -77,23 +77,23 @@ def resolve_occurrence(cron_expression: str, timezone_name: str,
     (so a spring-gap wall time is actually visited, not silently
     normalized), and localization is deterministic:
 
-    - localize(naive, fold=0) round-trips → legal, use it (fold=0 IS the
-      first interpretation for folds too);
-    - else localize(naive, fold=1) round-trips → a fall fold; the
-      fold_policy chooses first/second;
-    - else nonexistent (spring gap) → "skip" advances the WALL CLOCK to
-      the next legal occurrence; "first"/"second" pin the pre-transition
-      offset (the historical interpretation).
+    Candidates must be strictly later than the cursor in UTC. During a
+    repeated hour, "second" can still be in the future even when the
+    displayed time has passed. During a gap, "skip" moves to the next
+    legal time, while "first" and "second" use the two PEP 495 offsets.
 
     Returns {utc_instant, local_occurrence, zone, gap_shifted,
     fold_ambiguous} or None when the cron cannot resolve."""
     try:
         from croniter import croniter
         zone = ZoneInfo(validate_timezone(timezone_name))
-        # The naive wall-clock cursor: what the user actually wrote.
-        wall_base = after.astimezone(zone).replace(tzinfo=None) \
-            if after is not None else datetime.now().astimezone(zone) \
-            .replace(tzinfo=None)
+        cursor = after.astimezone(_UTC) if after is not None else datetime.now(_UTC)
+        local = cursor.astimezone(zone)
+        wall_base = local.replace(tzinfo=None)
+        if fold_policy == "second" and not local.fold:
+            # Search the repeated interval from its earlier side. Derive
+            # the offset change from the zone (Lord Howe uses 30 minutes).
+            wall_base -= local.utcoffset() - local.replace(fold=1).utcoffset()
         cron = croniter(cron_expression, wall_base)
 
         def localize(naive: datetime):
@@ -114,6 +114,9 @@ def resolve_occurrence(cron_expression: str, timezone_name: str,
         for _ in range(24 * 60 * 2):  # bounded: at most two days of minutes
             utc_dt, fold_ambiguous = localize(naive)
             if utc_dt is not None:
+                if utc_dt <= cursor:
+                    naive = cron.get_next(datetime)
+                    continue
                 return {
                     "utc_instant": utc_dt.isoformat(),
                     "local_occurrence": naive.isoformat(),
@@ -129,8 +132,12 @@ def resolve_occurrence(cron_expression: str, timezone_name: str,
             # nonexistent wall time (the historical reading).
             fold = 1 if gap_policy == "second" else 0
             aware = naive.replace(fold=fold, tzinfo=zone)
+            instant = aware.astimezone(_UTC)
+            if instant <= cursor:
+                naive = cron.get_next(datetime)
+                continue
             return {
-                "utc_instant": aware.astimezone(_UTC).isoformat(),
+                "utc_instant": instant.isoformat(),
                 "local_occurrence": naive.isoformat(),
                 "zone": timezone_name,
                 "gap_shifted": False,
