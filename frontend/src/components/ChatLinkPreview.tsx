@@ -28,11 +28,10 @@ const HOVER_INTENT_MS = 160;
 const CARD_WIDTH = 288;
 
 export type PreviewAnchorProps = {
+  /** Existing callers still specify the sender. Both use the active theme. */
+  variant?: "user" | "agent";
   href: string;
   children: React.ReactNode;
-  /** Sent messages render plain text (not Markdown) — anchors get the
-   * user-bubble link styling. */
-  variant?: "user" | "agent";
 };
 
 export function isEligibleHttpUrl(href: string): boolean {
@@ -110,7 +109,7 @@ export function linkifyText(text: string, render: (href: string, content: React.
   return out;
 }
 
-export function ChatLinkPreviewAnchor({ href, children, variant = "agent" }: PreviewAnchorProps) {
+export function ChatLinkPreviewAnchor({ href, children }: PreviewAnchorProps) {
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState<LinkPreview | null>(null);
   const [phase, setPhase] = useState<"idle" | "loading" | "ready" | "error">("idle");
@@ -319,7 +318,7 @@ export function ChatLinkPreviewAnchor({ href, children, variant = "agent" }: Pre
   useEffect(() => cancelInFlight, [cancelInFlight]);
 
   const anchorStyle: React.CSSProperties = {
-    color: variant === "user" ? "white" : "var(--accent, #7dd3fc)",
+    color: "var(--accent, #7dd3fc)",
     textDecoration: "underline",
     textUnderlineOffset: 2,
     wordBreak: "break-word",
